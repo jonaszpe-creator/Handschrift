@@ -656,7 +656,9 @@ main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
       const d = files[n], bin = n === "thumbnail.jpg" || n.startsWith("attachments/");
       z.file(remap(n), bin ? d : unlatin(remap(latin(d))), { compression: "DEFLATE", createFolders: false });
     }
-    return { blob: await z.generateAsync({ type: "blob" }), strokes: k, pages: res.pages.length };
+    // neutraler Dateityp, sonst hängt Safari ".zip" an den Namen
+    const bytes = await z.generateAsync({ type: "uint8array" });
+    return { blob: new Blob([bytes], { type: "application/octet-stream" }), strokes: k, pages: res.pages.length };
   }
   $("dl-gn").addEventListener("click", async () => {
     if (!LIB) return;
